@@ -1,0 +1,33 @@
+name: retail_dw
+version: "1.0.0"
+config-version: 2
+profile: retail_dw
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  retail_dw:
+    staging:
+      +materialized: view
+      +schema: stg            # cleaned views live in schema "stg"
+    marts:
+      +materialized: table
+      +schema: analytics      # star schema lives in schema "analytics"
+
+seeds:
+  retail_dw:
+    +schema: analytics
+    state_region:
+      +column_types:
+        country: text
+        state: text
+        region: text
+
+flags:
+  send_anonymous_usage_stats: false

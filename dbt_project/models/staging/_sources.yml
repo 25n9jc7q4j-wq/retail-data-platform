@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: staging
+    description: Raw copies of the shop.* source tables, loaded by src/main.py.
+    schema: staging
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 72, period: hour}
+    tables:
+      - name: categories
+      - name: customers
+      - name: addresses
+      - name: products
+      - name: orders
+      - name: order_items
+        description: Largest table. Loaded incrementally in chunks.
+      - name: payments

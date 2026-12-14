@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: state_region
+    description: Maps a state to a region (Nigerian geopolitical zones and US census regions). Add rows if your data has other countries.
+    columns:
+      - name: state
+        data_tests: [not_null]

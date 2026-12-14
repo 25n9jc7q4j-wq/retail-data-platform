@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_categories
+    description: Product categories, trimmed and title-cased.
+    columns:
+      - name: category_id
+        data_tests: [unique, not_null]
+
+  - name: stg_customers
+    description: Customers with cleaned names, lower-case validated emails and a duplicate-email flag.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_addresses
+    description: Addresses with standardised city, state and country.
+    columns:
+      - name: address_id
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    description: Products. Non-positive prices are set to NULL.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: stg_orders
+    description: Order headers with a standardised order_status.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'unknown']
+
+  - name: stg_order_items
+    description: Order lines. Quantity <= 0 becomes NULL and is flagged; discount normalised to a 0-1 fraction.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+
+  - name: stg_payments
+    description: Payment attempts with standardised method and status, plus a duplicate transaction_ref flag.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              values: ['success', 'failed', 'pending', 'refunded', 'unknown']

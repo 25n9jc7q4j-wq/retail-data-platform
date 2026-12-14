@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customer dimension (SCD Type 1) with main address and region. Includes an Unknown row (customer_id = -1).
+    columns:
+      - name: customer_sk
+        description: Surrogate key, md5 of customer_id.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: region
+        data_tests: [not_null]
+
+  - name: dim_product
+    description: Product dimension (SCD Type 1) with category. Includes an Unknown row.
+    columns:
+      - name: product_sk
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category_name
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: Calendar dimension 2018-2030 plus an Unknown row (-1).
+    columns:
+      - name: date_sk
+        data_tests: [unique, not_null]
+
+  - name: dim_payment_method
+    description: Distinct cleaned payment methods.
+    columns:
+      - name: payment_method_sk
+        data_tests: [unique, not_null]
+      - name: payment_method
+        data_tests: [unique, not_null]
+
+  - name: fct_order_items
+    description: >
+      Sales fact. GRAIN = one row per order line. Incremental model keyed on
+      order_item_id; picks up changes to either the line or its order header.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: customer_sk
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_sk
+      - name: product_sk
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_sk
+      - name: order_date_sk
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_sk
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'unknown']
+      - name: quantity
+        data_tests: [not_null]
+
+  - name: fct_payments
+    description: Payments fact. GRAIN = one row per payment attempt.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_sk
+      - name: payment_method_sk
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_method')
+              field: payment_method_sk
+      - name: payment_date_sk
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_sk
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              values: ['success', 'failed', 'pending', 'refunded', 'unknown']
